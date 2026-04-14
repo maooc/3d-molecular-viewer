@@ -60,6 +60,7 @@ export function createMolecule() {
       side: THREE.BackSide
     });
     const glow = new THREE.Mesh(glowGeometry, glowMaterial);
+    glow.raycast = () => {};
     atom.add(glow);
   });
 
