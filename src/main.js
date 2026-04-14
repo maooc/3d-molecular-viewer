@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { createMolecule, updateMoleculeRotation } from './molecule.js';
+import { createMolecule, updateMoleculeRotation, highlightAtom } from './molecule.js';
 
 let scene, camera, renderer, controls;
 let molecule;
@@ -37,12 +37,12 @@ function init() {
   backLight.position.set(-10, -10, -10);
   scene.add(backLight);
 
-  createMolecule();
+  initMolecule();
   setupEventListeners();
   animate();
 }
 
-function createMolecule() {
+function initMolecule() {
   const moleculeData = createMolecule();
   molecule = moleculeData.group;
   atoms = moleculeData.atoms;
@@ -83,24 +83,31 @@ function onTouchStart(event) {
 
 function checkAtomSelection() {
   raycaster.setFromCamera(mouse, camera);
-  const intersects = raycaster.intersectObjects(atoms);
+  const intersects = raycaster.intersectObjects(atoms, true);
 
   if (intersects.length > 0) {
-    const clickedAtom = intersects[0].object;
+    let clickedObject = intersects[0].object;
+    let clickedAtom = clickedObject;
+
+    while (clickedAtom && !clickedAtom.userData.element) {
+      clickedAtom = clickedAtom.parent;
+    }
+
+    if (!clickedAtom) return;
 
     if (selectedAtom && selectedAtom !== clickedAtom) {
-      resetAtomColor(selectedAtom);
+      highlightAtom(selectedAtom, false);
+      selectedAtom.userData.isSelected = false;
     }
 
     if (!clickedAtom.userData.isSelected) {
       clickedAtom.userData.isSelected = true;
-      clickedAtom.material.emissive = new THREE.Color(0xffff00);
-      clickedAtom.material.emissiveIntensity = 0.5;
+      highlightAtom(clickedAtom, true);
       selectedAtom = clickedAtom;
       showAtomInfo(clickedAtom);
     } else {
       clickedAtom.userData.isSelected = false;
-      resetAtomColor(clickedAtom);
+      highlightAtom(clickedAtom, false);
       selectedAtom = null;
       hideAtomInfo();
     }
