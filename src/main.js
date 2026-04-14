@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { createMolecule, updateMoleculeRotation } from './molecule.js';
+import { createMolecule as createMoleculeData, updateMoleculeRotation } from './molecule.js';
 
 let scene, camera, renderer, controls;
 let molecule;
@@ -43,7 +43,7 @@ function init() {
 }
 
 function createMolecule() {
-  const moleculeData = createMolecule();
+  const moleculeData = createMoleculeData();
   molecule = moleculeData.group;
   atoms = moleculeData.atoms;
   bonds = moleculeData.bonds;
@@ -110,12 +110,12 @@ function checkAtomSelection() {
 function resetAtomColor(atom) {
   const element = atom.userData.element;
   const colors = {
-    'C': 0x333333,
+    'C': 0x444444,
     'H': 0xffffff,
-    'O': 0xff0000,
-    'N': 0x0000ff,
-    'S': 0xffff00,
-    'P': 0xff8000
+    'O': 0xff4444,
+    'N': 0x4444ff,
+    'S': 0xffff44,
+    'P': 0xff8800
   };
   atom.material.emissive = new THREE.Color(colors[element] || 0x888888);
   atom.material.emissiveIntensity = 0.2;
